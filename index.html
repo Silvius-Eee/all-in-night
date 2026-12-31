@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ALL IN · 今晚不只玩牌</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ALL IN · 好运全押</title>
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}header span{-webkit-user-select:none;user-select:none;touch-action:manipulation}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}#shot{display:block;margin:.4em auto;max-width:100%;max-height:58vh;max-height:58dvh;border-radius:.6em;-webkit-touch-callout:default}#warn:empty{display:none}.ranks{display:grid;grid-template-columns:auto auto;gap:.05em 1.6em;justify-content:center;text-align:left;line-height:1.5;margin:.4em 0;white-space:nowrap}.ranks em{font-style:normal;color:#c4455c}dialog:has(.ranks) p{max-width:26em;margin-inline:auto}
 @media(max-width:760px){body[data-p=play] #foot button{font-size:.86em;padding:.4em .6em;margin:.1em}body[data-p=play] #foot{gap:.15em;padding-inline:2vw}
 body[data-p=report] #foot{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center}body[data-p=report] #warn{grid-column:1/-1}}
@@ -296,7 +296,7 @@ save();let h='',f='',p=s.phase,r=s.wins?.length||0,loser=names[1-s.wins?.[r-1]]
 const skinBtn=btn('换皮肤','swap()')
 const going=!!s.wins,enter=t=>gold(going?'继续牌局':t,going?'resume()':'setup()')
 $('back').hidden=p==='home';$('brand').hidden=p!=='home'
-if(p==='home'){f=skinBtn+(going?btn('重新开局',"ask('清空这场战绩并重新开局？','resetGame();setup()')"):'');h=isWine()?'<small>HANGZHOU　✦　31 DEC 2026</small><div class="fan">'+['♦','♠','♥'].map((a,i)=>'<div class="card ace" style="--r:'+(i-1)*4+';--y:1">A<span>'+a+'</span></div>').join('')+'</div><h1>ALL IN</h1><h3>今晚不只玩牌</h3><p>木木　 ×　 曼曼</p>'+enter('入座　→'):duo('n')+logo+'<h3>今晚不只玩牌</h3><p>木木　×　曼曼</p><small>HANGZHOU　·　31 DEC 2026</small>'+enter('入座')}
+if(p==='home'){f=skinBtn+(going?btn('重新开局',"ask('清空这场战绩并重新开局？','resetGame();setup()')"):'');h=isWine()?'<small>HANGZHOU　✦　31 DEC 2026</small><div class="fan">'+['♦','♠','♥'].map((a,i)=>'<div class="card ace" style="--r:'+(i-1)*4+';--y:1">A<span>'+a+'</span></div>').join('')+'</div><h1>ALL IN</h1><h3>好运全押</h3><p>木木　 ×　 曼曼</p>'+enter('入座　→'):duo('n')+logo+'<h3>好运全押</h3><p>木木　×　曼曼</p><small>HANGZHOU　·　31 DEC 2026</small>'+enter('入座')}
 if(p==='setup')h=(isWine()?'<small>01　/　TABLE SETTINGS</small><h2>今晚怎么玩？</h2><form onsubmit="begin(event)">':peek(0)+'<form class="paper" onsubmit="begin(event)"><h2>今晚怎么玩？</h2>')+['每人初始筹码','小盲','大盲'].map(t=>'<label>'+t+'<input type=number inputmode=numeric required min=1 max=999999></label>').join('')+'<p>一方清零，另一方赢一轮。赢家选类型或盲抽，输家翻牌，双方补回初始筹码。</p><p>每手轮换发牌，首位随机。按胜轮数定赢家。</p><p>任何卡都可以换或跳过，亲密互动要两个人都愿意。</p><button class=gold>随机选首位发牌人 · 开局</button></form>'
 if(p==='play'){
 h='<p>第 '+(r+1)+' 轮　·　每人 '+s.base+'　·　盲注 '+s.lo+' / '+s.hi+'</p>'+board()+'<p style="margin-top:1em">'+(midway()?'接着桌上的筹码打 · 不用补码':r?'双方补回 '+s.base+' 枚 · 继续轮换发牌':'首手由 '+names[s.first]+' 发牌 · 此后每手轮换')+'</p>'
@@ -317,7 +317,7 @@ function resetGame(){s={phase:'home'};render()}
 function resume(){s.phase='play';render()}
 function winePoster(){const c=document.createElement('canvas'),a=c.getContext('2d');c.width=1200;c.height=1500;a.fillStyle='#410d21';a.fillRect(0,0,1200,1500);a.strokeStyle=a.fillStyle='#ffe1a4';a.strokeRect(42,42,1116,1416);a.strokeRect(50,50,1100,1400);a.textAlign='center'
  const line=(t,y,z=42)=>{a.font=z+'px Georgia, "Songti SC", "Noto Serif SC", serif';a.fillText(t,600,y,1040)}
- line('♠　♥　♦　♣',190,60);line('ALL IN',420,180);line('今晚不只玩牌',520,54);line(title(),710,74)
+ line('♠　♥　♦　♣',190,60);line('ALL IN',420,180);line('好运全押',520,54);line(title(),710,74)
  names.forEach((n,i)=>{line(n+'　'+stats(i).w+' 胜　最高连胜 '+stats(i).best,880+i*190,56);line('最终筹码 '+chips(i)+' 枚',950+i*190)})
  line('HANGZHOU　·　31 DEC 2026',1350,36);keep(c)}
 // 电脑直接下载；手机先把海报显示出来，长按保存到相册。
@@ -326,7 +326,7 @@ function keep(c){const url=c.toDataURL()
  modal('<h3>纪念海报</h3><img id="shot" alt="今晚的纪念海报"><p>长按图片就能保存</p>');$('shot').src=url}
 async function poster(){
  // 手机上等近似字体到位再画，最多等 3 秒
- if(touch){const t='今晚不只玩牌平分秋色的赢家木曼胜最终筹码高连枚ALLINHANGZHOUDEC0123456789·';await Promise.race([Promise.allSettled(['ZCOOL KuaiLe','Noto Serif SC'].map(f=>document.fonts.load('40px "'+f+'"',t))),new Promise(r=>setTimeout(r,3000))])}
+ if(touch){const t='好运全押平分秋色的赢家木曼胜最终筹码高连枚ALLINHANGZHOUDEC0123456789·';await Promise.race([Promise.allSettled(['ZCOOL KuaiLe','Noto Serif SC'].map(f=>document.fonts.load('40px "'+f+'"',t))),new Promise(r=>setTimeout(r,3000))])}
  if(isWine())return winePoster()
  const W=1200,H=1500,c=document.createElement('canvas'),a=c.getContext('2d'),k='#5a4650';c.width=W;c.height=H
  const load=x=>new Promise((ok,no)=>{const m=new Image;m.onload=()=>ok(m);m.onerror=no;m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)})
@@ -336,7 +336,7 @@ async function poster(){
  a.textAlign='center';a.lineJoin='round'
  const F='"Wawati SC","ZCOOL KuaiLe","Hannotate SC","Yuanti SC","PingFang SC",sans-serif',line=(t,x,y,z,col=k,w=0,max=1040)=>{a.font='bold '+z+'px '+F;if(w){a.lineWidth=w;a.strokeStyle=k;a.strokeText(t,x,y,max)}a.fillStyle=col;a.fillText(t,x,y,max)}
  ;[...'ALLIN'].forEach((t,i)=>{a.save();a.translate([250,410,560,770,930][i],235);a.rotate([-6,4,-3,5,-4][i]*Math.PI/180);line(t,0,0,230,['#f8d3da','#fbedb9','#d6ebd0','#fbdabb','#cfe6f4'][i],22);a.restore()})
- line('今晚不只玩牌',600,350,58);line(title(),600,465,76)
+ line('好运全押',600,350,58);line(title(),600,465,76)
  const card=(x,y,w,h,z)=>{a.fillStyle='#5a465024';a.beginPath();a.roundRect(x,y+14,w,h,z);a.fill();a.fillStyle='#fffefb';a.strokeStyle=k;a.lineWidth=6;a.beginPath();a.roundRect(x,y,w,h,z);a.fill();a.stroke()}
  pics.forEach((m,i)=>{const x=i?640:140;a.save();a.translate(x+210,1020);a.rotate((i?1.5:-1.5)*Math.PI/180);a.translate(-x-210,-1020)
   card(x,900,420,245,[90,30,80,34]);a.drawImage(m,x-5,505,430,430);line(names[i],x+210,985,52);line(stats(i).w+' 胜',x+210,1075,88,i?'#f8d3da':'#fbdabb',12);line('最终筹码 '+chips(i)+' 枚',x+210,1125,36,k,0,380);a.restore()})
