@@ -28,7 +28,7 @@ article{display:flex;align-items:center;justify-content:center;gap:3vw;margin-to
 .card svg{width:66%;overflow:visible;transition:transform .2s}@media(hover:hover){.card:hover{transform:translateY(-.9em) rotate(0);box-shadow:0 .8em .5em -.2em var(--sh)}.card:hover svg{transform:scale(1.15) rotate(-10deg)}}
 .types{display:grid;grid-template-columns:repeat(3,1fr);gap:.35em;width:min(90vw,34em);margin:.4em auto}.types button{display:flex;align-items:center;justify-content:center;gap:.45em;font-size:1.25em;padding:.55em .3em;margin:.2em;background:var(--cc)}.types .ic{width:1.7em;height:1.7em}
 dialog{background:var(--c);color:inherit;border:.14em solid var(--k);border-radius:3em 1em 2.6em 1.1em/1.1em 2.6em 1em 3em;box-shadow:0 .32em 0 var(--sh);max-width:88vw;max-height:88vh;padding:1.2em 1.8em}dialog[open]{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}dialog::backdrop{background:#5a465073}
-#sky{position:fixed;inset:0;background:#454468;color:var(--c);display:grid;place-items:center;z-index:10}canvas{position:absolute;inset:0;width:100%;height:100%}#wish{position:relative}#wish .duo{margin-bottom:-.4em}#wish h1{color:var(--yel);font-size:min(26vw,26vh)}#wish button{color:var(--k)}#sky[hidden]{display:none}
+#sky{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:17vh;z-index:10}#sky:after{content:"";position:absolute;inset:auto 0 0;height:17vh;background:var(--cloth) 50% 0/16.8em auto}canvas{position:absolute;inset:0;width:100%;height:100%}#wish{position:relative;z-index:1}#wish .dog{width:min(30vw,22vh)}#wish .duo{margin-bottom:-.35em}#wish h1{font-size:min(25vw,23vh)}#wish #count{font-size:min(44vw,34vh)}#wish h1 span{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}#wish h2{margin:.25em 0 0}#wish p{margin:.12em 0}#wish button{font-size:1.25em;margin:.5em 0 -1.3em}#sky[hidden]{display:none}
 body[data-p=home] main{justify-content:flex-end;padding-bottom:0}body[data-p=home] footer{min-height:20vh}body[data-p=home] .gold{position:relative;z-index:2;font-size:1.5em;margin:.4em 0 -1.3em}
 @keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg) scaleY(.98)}}@keyframes hop{from{transform:rotate(-3deg)}to{transform:translateY(-.55em) rotate(3deg)}}@keyframes pop{from{transform:scale(.82) rotate(-3deg);opacity:0}}@keyframes deal{from{transform:translateY(45%) rotate(-14deg);opacity:0}}
 .editor{width:min(76vw,1150px);font-size:clamp(14px,1.15vw,20px);line-height:1.5;text-align:left}.editor .line,#weights{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap}.editor button,.editor input,.editor select{padding:.3em .8em;margin:.22em;border-width:2px;border-radius:.8em;box-shadow:none;font-size:1em}.editor button[aria-pressed=true]{background:var(--yel)}#weights{margin:.6em 0;text-align:center}#weights input{width:4.5em}#searchQ{width:14em;text-align:left}#rows{height:39vh;overflow:auto;border-block:2px solid var(--k);margin:.45em 0}#rows .line{padding:.5em 0;border-bottom:1px solid #5a465033}#rows small{width:8em}#rows span{flex:1;min-width:10em}#notice{color:#a2433f}
@@ -37,6 +37,7 @@ button{min-height:44px}.editor button{min-height:38px}main{padding:.2em 4vw .7em
 .duo{margin-bottom:-.5em}article>i{position:relative;z-index:3;margin:0 -.35em}aside{width:44vw}
 form p{font-size:.94em;text-wrap:pretty}.types{gap:.2em}.types button{padding:.4em .3em;margin:.15em}}
 @media(max-width:760px) and (max-height:640px){.peek .dog{width:min(26vw,14.5vh)}body[data-p=home] footer{min-height:17vh}.card{width:21vw}}
+@media(max-height:420px){#wish .duo{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style id="css-wine" media="not all">
@@ -347,19 +348,49 @@ const seenKey=key+'-seen'
 try{seen=!!localStorage.getItem(seenKey)}catch{}
 // 零点画面打开时锁住底下的牌桌，键盘也碰不到。
 const lock=on=>document.querySelectorAll('header,#app,#foot').forEach(x=>x.inert=on)
-function celebrate(test){if(active&&!test&&real)return;active=true;real=!test;finish=test?Date.now()+10000:target;$('pop').close();$('sky').hidden=false;lock(true);fire();showTime()}
+function celebrate(test){if(active&&!test&&real)return;active=true;real=!test;finish=test?Date.now()+10000:target;$('pop').close();$('sky').hidden=false;$('wish').innerHTML='';lock(true);(isWine()?fire:doodle)();showTime()}
 function leave(){if(real&&Date.now()<target)skipped=true;active=false;lock(false);$('sky').hidden=true}
+const digits=t=>[...String(t)].map((c,i)=>'<span style="--t:'+[-5,4,-3,5][i]+'deg;--l:'+['#f8d3da','#fbedb9','#d6ebd0','#cfe6f4'][String(t).length>2?i:(t+i)%4]+'">'+c+'</span>').join('')
 let shown;function showTime(){let n=Math.ceil((finish-Date.now())/1000)
 shown=n;if(real&&n<=0&&!seen){seen=true;try{localStorage.setItem(seenKey,1)}catch{}}
-$('wish').innerHTML=(real?'':'<small>预演</small>')+(n>0?'<h1>'+n+'</h1>':(isWine()?'':duo('happy'))+'<h1>2027</h1><h2>新年快乐</h2><p>木木　♥　曼曼</p><p>很高兴，能和你一起走进新的一年。</p>')+btn('回到牌桌','leave()')}
+const num=isWine()?String:digits,old=$('count')
+if(n>0&&old){old.innerHTML=num(n);return}
+$('wish').innerHTML=(real?'':'<small>预演</small>')+(isWine()?'':duo(n>0?'n':'happy'))+(n>0?'<h1 id="count">'+num(n)+'</h1>':'<h1>'+num(2027)+'</h1><h2>新年快乐</h2><p>木木　♥　曼曼</p><p>很高兴，能和你一起走进新的一年。</p>')+(isWine()?btn:gold)('回到牌桌','leave()')}
 function tick(){let d=target-Date.now(),t=Math.ceil(d/1000)
 $('timer').textContent=d>0?'距新年 '+[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':'):'新年快乐 · 2027'
 // 倒计时里提前退出，零点仍会再出现；看过零点祝福后不再重复。
 if(d<=10000&&d> -300000&&!seen&&!(skipped&&d>0))celebrate(false)
 if(active&&shown>0&&Math.ceil((finish-Date.now())/1000)!==shown)showTime()}
+// 小狗版的烟花：奶油底上用蜡笔画的花，加慢慢飘落的彩纸
+function doodle(){const c=$('fx'),a=c.getContext('2d'),cols=['#f2a7b3','#f5cf6b','#a5d29b','#93c6e6','#f6b787','#c3b2e8'],R=Math.random,start=performance.now()
+let w,h,u,bs=[],ps=[],next=0,last=start
+const line=(x,y,x2,y2,col,lw)=>{a.strokeStyle=col;a.lineWidth=lw;a.beginPath();a.moveTo(x,y);a.lineTo(x2,y2);a.stroke()}
+function frame(now){if(!active||start!==fire.start)return
+const dt=Math.min(.04,(now-last)/1000);last=now
+if(w!==innerWidth||h!==innerHeight){w=c.width=innerWidth;h=c.height=innerHeight;u=Math.min(w,h)/100}
+a.clearRect(0,0,w,h);a.lineCap='round'
+if(Date.now()>=finish){
+ if(now>=next){const first=!next;next=now+700
+  for(let k=first?4:1;k--;){const wide=w>h,i=pick(6),r=u*(9+R()*8);let x,y,n=0
+   // 找一块没有烟花的地方，免得叠成一团
+   do{const left=first?k%2:R()<.5;x=wide?w*(left?.07+R()*.2:.73+R()*.2):w*(.1+R()*.8);y=wide?h*(.14+R()*.5):h*(.09+R()*.2)}while(bs.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+r+u*2)&&++n<12)
+   if(n>11)continue
+   bs.push({x,y,r,n:9+pick(4),o:R()*6,col:cols[i],col2:cols[(i+1+pick(4))%6],t:first?-k*.13:0})}}
+ if(ps.length<44&&R()<.35)ps.push({x:R()*w,y:-3*u,s:u*(1+R()),v:h*(.07+R()*.08),a:R()*6,w:(R()-.5)*4,col:cols[pick(6)]})}
+for(const p of ps){p.y+=p.v*dt;p.a+=p.w*dt;const X=p.x+Math.sin(p.y/h*9+p.s)*2*u,d=Math.cos(p.a)*p.s,e=Math.sin(p.a)*p.s;line(X-d,p.y-e,X+d,p.y+e,p.col,u*.95)}
+ps=ps.filter(p=>p.y<h*.86)
+for(const b of bs){b.t+=dt;if(b.t<0)continue
+ const q=Math.min(1,b.t/.55),out=1-(1-q)**3,tail=Math.max(0,(b.t-.25)/1.5),fade=Math.min(1,Math.max(0,(1.9-b.t)/.6))
+ a.globalAlpha=fade
+ for(let j=0;j<b.n;j++){const g=b.o+j*6.2832/b.n,C=Math.cos(g),S=Math.sin(g),r1=b.r*out,r0=r1*Math.min(.92,.38+tail*.6)
+  line(b.x+C*r0,b.y+S*r0,b.x+C*r1,b.y+S*r1,b.col,u*1.05)
+  const g2=g+3.1416/b.n,r2=r1*.74;a.fillStyle=b.col2;a.beginPath();a.arc(b.x+Math.cos(g2)*r2,b.y+Math.sin(g2)*r2,u*.72,0,7);a.fill()}
+ a.globalAlpha=1}
+bs=bs.filter(b=>b.t<1.9);requestAnimationFrame(frame)}
+fire.start=start;requestAnimationFrame(frame)}
 function fire(){let c=$('fx'),a=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,ps=[],last=0,start=performance.now()
-function frame(now){if(!active||start!==fire.start)return;let dt=Math.min(.04,(now-last)/1000);last=now;if(w!==innerWidth||h!==innerHeight){w=c.width=innerWidth;h=c.height=innerHeight}a.fillStyle=isWine()?'#110b20bb':'#454468bb';a.fillRect(0,0,w,h)
-if(Date.now()>=finish&&now>=fire.burst){const first=!fire.burst;fire.burst=now+420;for(let k=first?6:1;k--;){let x=Math.random()*w,y=Math.random()*h*.65,color=(isWine()?['#ffd282','#ffc3d4','#b1dbff','#f69b70']:['#fbedb9','#f8c9d3','#c4e2f5','#cdebc6'])[pick(4)]
+function frame(now){if(!active||start!==fire.start)return;let dt=Math.min(.04,(now-last)/1000);last=now;if(w!==innerWidth||h!==innerHeight){w=c.width=innerWidth;h=c.height=innerHeight}a.fillStyle='#110b20bb';a.fillRect(0,0,w,h)
+if(Date.now()>=finish&&now>=fire.burst){const first=!fire.burst;fire.burst=now+420;for(let k=first?6:1;k--;){let x=Math.random()*w,y=Math.random()*h*.65,color=['#ffd282','#ffc3d4','#b1dbff','#f69b70'][pick(4)]
 for(let j=0;j<105;j++){let b=j*2.4,v=(.3+Math.random())*h*.23;ps.push({x,y,u:v*Math.cos(b),v:v*Math.sin(b),color,t:1+Math.random()})}}}
 for(let p of ps){a.lineWidth=2.3;a.strokeStyle=p.color;a.globalAlpha=Math.min(1,p.t);a.beginPath();a.moveTo(p.x,p.y);p.x+=p.u*dt;p.y+=p.v*dt;p.v+=h*.2*dt;p.t-=dt;a.lineTo(p.x,p.y);a.stroke()}ps=ps.filter(p=>p.t>0);a.globalAlpha=1;requestAnimationFrame(frame)}
 fire.start=start;fire.burst=0;requestAnimationFrame(frame)}
