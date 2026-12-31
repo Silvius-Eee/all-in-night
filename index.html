@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ALL IN · 今晚不只玩牌</title>
-<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}header span{-webkit-user-select:none;user-select:none;touch-action:manipulation}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}#shot{display:block;margin:.4em auto;max-width:100%;max-height:58vh;max-height:58dvh;border-radius:.6em;-webkit-touch-callout:default}#warn:empty{display:none}
+<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}header span{-webkit-user-select:none;user-select:none;touch-action:manipulation}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}#shot{display:block;margin:.4em auto;max-width:100%;max-height:58vh;max-height:58dvh;border-radius:.6em;-webkit-touch-callout:default}#warn:empty{display:none}.ranks{display:grid;grid-template-columns:auto auto;gap:.05em 1.6em;justify-content:center;text-align:left;line-height:1.5;margin:.4em 0;white-space:nowrap}.ranks em{font-style:normal;color:#c4455c}dialog:has(.ranks) p{max-width:26em;margin-inline:auto}
 @media(max-width:760px){body[data-p=play] #foot button{font-size:.86em;padding:.4em .6em;margin:.1em}body[data-p=play] #foot{gap:.15em;padding-inline:2vw}
 body[data-p=report] #foot{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center}body[data-p=report] #warn{grid-column:1/-1}}
 @media(max-width:760px) and (max-height:640px){body header{padding-block:.2em}body header button{min-height:38px;margin:.1em}}</style>
@@ -51,7 +51,7 @@ h1,h2,h3,p{margin:.28em 0}h1,h2,b{font-family:Georgia,"Songti SC","Noto Serif SC
 .editor{width:min(76vw,1150px);font:clamp(14px,1.15vw,20px)/1.5 sans-serif;text-align:left}.editor .line,#weights{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap}.editor button,.editor input,.editor select{padding:.4em .65em;margin:.22em;border:1px solid #e2b87866;border-radius:6px;color:#ffe7be;background:#290e19;font:inherit}.editor button[aria-pressed=true],.editor button.gold{background:#f1ce92;color:#381222}#weights{margin:.6em 0;text-align:center}#weights input{width:4.5em}#searchQ{width:14em;text-align:left}#rows{height:39vh;overflow:auto;border-block:1px solid #af785e;margin:.45em 0}#rows .line{padding:.5em 0;border-bottom:1px solid #bb865343}#rows small{width:8em}#rows span{flex:1;min-width:10em}#notice{color:#eac193}.editor small{letter-spacing:0}
 .types{display:grid;grid-template-columns:repeat(3,1fr);width:min(68vw,105vh);margin:2vh auto}.types button{padding:2vh .3em;font-size:1.16em;letter-spacing:.09em}.types span{color:#edbd79;margin-right:.5em;font:1.2em Georgia}@media(max-width:760px){.types{grid-template-columns:1fr 1fr;width:90vw}.types button{font-size:1em}
 button{min-height:44px;padding:.5em .85em}.editor button{min-height:38px}header,footer{padding:1.4vh 5vw}footer{padding-bottom:2.6vh}p{text-wrap:pretty}form label{margin:.3em .1em;font-size:.94em}form input{width:4.6em;padding-inline:.3em}.opt{display:block}.sl{display:none}.editor{width:78vw}dialog{padding:1em}}
-input[readonly]{border-style:dashed;cursor:default}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+input[readonly]{border-style:dashed;cursor:default}.ranks em{color:#ff9fae}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <header><button id="back" onclick="back()" hidden>返回</button><span id="brand">ALL IN</span><span id="timer"></span><button id="full" onclick="full()">全屏</button></header><main id="app"></main><footer id="foot"></footer><dialog id="pop"></dialog><div hidden id="sky"><canvas id="fx"></canvas><div id="wish"></div></div>
 <script>
@@ -130,7 +130,7 @@ function listUI(){
 function commit(){
  try{localStorage.setItem(prefKey,JSON.stringify(draft))}catch{$('notice').textContent='保存失败，请检查浏览器的本地存储权限。';return}
  prefs=draft;$('pop').close()
- if(s.phase==='choose')deal();else if(s.phase==='category')render()
+ if(s.phase==='choose')deal();else if(s.phase==='show'&&closed(s.id))reroll();else if(s.phase==='category'||s.phase==='show')render()
 }
 document.addEventListener('keydown',e=>{
  if(e.shiftKey&&e.code==='KeyM'&&!active&&!$('pop').open&&!e.repeat){e.preventDefault();manage()}
@@ -211,7 +211,7 @@ function swap(){skin=isWine()?'dog':'wine';hold=performance.now()+400;try{localS
 dress()
 function save(){s.revision=3;try{localStorage.setItem(key,JSON.stringify(s))}catch{persist=false}}
 function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()}
-function modal(html){$('pop').innerHTML=html+'<p>'+btn('关闭',"$('pop').close()")+'</p>';$('pop').showModal()}
+function modal(html){$('pop').innerHTML=html+'<p>'+btn('关闭',"$('pop').close()")+'</p>';$('pop').showModal();$('pop').scrollTop=0}
 function ask(msg,fn){modal('<h3>'+msg+'</h3>'+gold('确认',"$('pop').close();"+fn))}
 // 返回：每页退一步，进度都留着；会改动胜负的先问一句。
 function back(){if(performance.now()<hold)return
@@ -282,10 +282,13 @@ function end(){const el=$('left');if(!el.reportValidity())return
  const v=+el.value;$('pop').close()
  if(v===0||v===2*s.base)return won(v?0:1)
  s.left=v;s.phase='report';render()}
-function count(){modal('<h2>清点桌面筹码</h2><p>'+(midway()?'上次清点的数已经填好，有变化再改。':'刚补码还没打，保留初始值就行。')+'</p><p><label>木木<input type=number id=left required min=0 max='+2*s.base+' value='+chips(0)+' oninput="$(\'other\').value=this.validity.valid?'+2*s.base+'-this.value:\'—\'"></label><label>曼曼<input id=other readonly tabindex=-1 value='+chips(1)+'></label></p><p>如果有一方已经清零，会先去抽卡。</p>'+gold('确认结算','end()'))}
+function count(){modal('<h2>清点桌面筹码</h2><p>'+(midway()?'上次清点的数已经填好，有变化再改。':'刚补码还没打，保留初始值就行。')+'</p><p><label>木木<input type=number inputmode=numeric id=left required min=0 max='+2*s.base+' value='+chips(0)+' oninput="$(\'other\').value=this.validity.valid?'+2*s.base+'-this.value:\'—\'"></label><label>曼曼<input id=other readonly tabindex=-1 value='+chips(1)+'></label></p><p>如果有一方已经清零，会先去抽卡。</p>'+gold('确认结算','end()'))}
 function title(){return stats(0).w===stats(1).w?'平分秋色':names[+(stats(1).w>stats(0).w)]+' · 今晚的赢家'}
 function board(final=false){return '<article>'+pair(i=>{let {w,best,n}=stats(i),rate=s.wins.length?Math.round(100*w/s.wins.length)+'%':'—',o=stats(1-i).w
 return (i?'<i>VS</i>':'')+'<aside>'+(isWine()?'<div><h2>'+['♠ ','♥ '][i]:peek(i,final?(w>o?'win':'happy'):s.wins.at(-1)===i?'happy':'n')+'<div class="paper"><h2>')+names[i]+'</h2><b>'+w+'</b>'+(final?'胜轮<p>最终筹码 '+chips(i)+' 枚</p>':'胜轮 · 胜率 '+rate+'<p>连胜 '+n+'　最高 '+best+'</p>'+gold(names[i]+'获胜','ask(\'确认'+names[1-i]+'的筹码已清零？\',\'won('+i+')\')'))+'</div></aside>'})+'</article>'}
+// 牌型从大到小
+const ranks=[['皇家同花顺','♠10 ♠J ♠Q ♠K ♠A'],['同花顺','♥5 ♥6 ♥7 ♥8 ♥9'],['四条','♠8 ♥8 ♣8 ♦8 ♠K'],['葫芦','♠J ♥J ♣J ♦4 ♠4'],['同花','♦2 ♦6 ♦9 ♦J ♦K'],['顺子','♠6 ♥7 ♣8 ♦9 ♠10'],['三条','♠7 ♥7 ♣7 ♦2 ♠Q'],['两对','♠A ♥A ♣9 ♦9 ♠5'],['一对','♠10 ♥10 ♣3 ♦7 ♠K'],['高牌','♠A ♥J ♣8 ♦5 ♠2']]
+function handRanks(){modal('<h2>牌型从大到小</h2><div class="ranks">'+ranks.map(([n,c])=>'<span>'+n+'</span><span>'+c.replace(/([♥♦]\S+)/g,'<em>$1</em>')+'</span>').join('')+'</div><p>两个人玩，发牌的人下小盲。翻牌前发牌的人先行动，之后每轮都由对方先。</p>')}
 function historyLog(){modal('<h2>牌局记录</h2>'+(s.wins.map((w,i)=>'<p>第 '+(i+1)+' 轮　'+names[w]+'胜　'+names[1-w]+'抽取 '+(s.results?.[i]?'猜心卡 · '+s.results[i]:s.retired?.[i]??(s.logs[i]===null?'已跳过':groups[deck[s.logs[i]]?.g]||'待抽卡'))+'</p>').join('')||'还没有完成的轮次'))}
 function render(){
 save();let h='',f='',p=s.phase,r=s.wins?.length||0,loser=names[1-s.wins?.[r-1]]
@@ -293,19 +296,19 @@ const skinBtn=btn('换皮肤','swap()')
 const going=!!s.wins,enter=t=>gold(going?'继续牌局':t,going?'resume()':'setup()')
 $('back').hidden=p==='home';$('brand').hidden=p!=='home'
 if(p==='home'){f=skinBtn+(going?btn('重新开局',"ask('清空这场战绩并重新开局？','resetGame();setup()')"):'');h=isWine()?'<small>HANGZHOU　✦　31 DEC 2026</small><div class="fan">'+['♦','♠','♥'].map((a,i)=>'<div class="card ace" style="--r:'+(i-1)*4+';--y:1">A<span>'+a+'</span></div>').join('')+'</div><h1>ALL IN</h1><h3>今晚不只玩牌</h3><p>木木　 ×　 曼曼</p>'+enter('入座　→'):duo('n')+logo+'<h3>今晚不只玩牌</h3><p>木木　×　曼曼</p><small>HANGZHOU　·　31 DEC 2026</small>'+enter('入座')}
-if(p==='setup')h=(isWine()?'<small>01　/　TABLE SETTINGS</small><h2>今晚怎么玩？</h2><form onsubmit="begin(event)">':peek(0)+'<form class="paper" onsubmit="begin(event)"><h2>今晚怎么玩？</h2>')+['每人初始筹码','小盲','大盲'].map(t=>'<label>'+t+'<input type=number required min=1 max=999999></label>').join('')+'<p>一方清零，另一方赢一轮。赢家选类型或盲抽，输家翻牌，双方补回初始筹码。</p><p>每手轮换发牌，首位随机。按胜轮数定赢家。</p><p>任何卡都可以换或跳过，亲密互动要两个人都愿意。</p><button class=gold>随机选首位发牌人 · 开局</button></form>'
+if(p==='setup')h=(isWine()?'<small>01　/　TABLE SETTINGS</small><h2>今晚怎么玩？</h2><form onsubmit="begin(event)">':peek(0)+'<form class="paper" onsubmit="begin(event)"><h2>今晚怎么玩？</h2>')+['每人初始筹码','小盲','大盲'].map(t=>'<label>'+t+'<input type=number inputmode=numeric required min=1 max=999999></label>').join('')+'<p>一方清零，另一方赢一轮。赢家选类型或盲抽，输家翻牌，双方补回初始筹码。</p><p>每手轮换发牌，首位随机。按胜轮数定赢家。</p><p>任何卡都可以换或跳过，亲密互动要两个人都愿意。</p><button class=gold>随机选首位发牌人 · 开局</button></form>'
 if(p==='play'){
 h='<p>第 '+(r+1)+' 轮　·　每人 '+s.base+'　·　盲注 '+s.lo+' / '+s.hi+'</p>'+board()+'<p style="margin-top:1em">'+(midway()?'接着桌上的筹码打 · 不用补码':r?'双方补回 '+s.base+' 枚 · 继续轮换发牌':'首手由 '+names[s.first]+' 发牌 · 此后每手轮换')+'</p>'
-f=btn('牌局记录','historyLog()')+(r?undoBtn('撤销上一轮'):'')+btn('结束并结算','count()')+skinBtn}
+f=btn('牌型','handRanks()')+btn('牌局记录','historyLog()')+(r?undoBtn('撤销上一轮'):'')+btn('结束并结算','count()')}
 if(p==='category'){
  const winner=names[s.wins.at(-1)],w=weights()
  h=(isWine()?'<small>第 '+r+' 轮　✦　':'<div class="peek" style="margin:0">'+dog(names.indexOf(winner),'happy')+'</div><small>第 '+r+' 轮　·　')+winner+' 胜</small><h2>'+winner+'，请选择类型</h2><p>选好后，由'+loser+'翻牌</p><div class="types">'+groups.map((t,g)=>'<button style="--cc:'+hues[g]+'" '+(w[g]?'':'disabled')+' onclick="selectType('+g+')">'+(isWine()?'<span>'+suits[g]+'</span>':ic(g))+t+'</button>').join('')+'</div>'+gold('完全盲抽','selectType(null)')
  f=btn('撤销本轮胜负','undo()')+btn('跳过本轮抽卡','s.id=null;next()')
 }
 if(p==='choose'){h='<small>第 '+r+' 轮　·　'+(groups[s.category]||'完全盲抽')+'</small><h2>'+loser+'，请选一张</h2><div class="fan">'+s.hand.map((_,i)=>'<button class="card" aria-label="第'+(i+1)+'张" style="--n:'+i+';--r:'+(i-2.5)+';--y:'+Math.abs(i-2.5)**2+'" onclick="flip('+i+')">'+(isWine()?'<span>✧</span>':paw)+'</button>').join('')+'</div><p>选好后翻开 · 任何挑战都能跳过</p>';f=btn('返回选类型','category()')+btn('跳过本轮抽卡','s.id=null;next()')}
-if(p==='show'){let {q,g}=deck[s.id],close=q.startsWith('*')
+if(p==='show'){let {q,g}=deck[s.id];if(g===5&&Date.now()>=target)q=q.replace(/今年/g,' 2026 年').replace(/明年/g,' 2027 年').trim();let close=q.startsWith('*')
 if(g===3)h=guessUI(names[s.wins.at(-1)],loser,q);else h='<small>第 '+r+' 轮　·　'+loser+(s.original!=null?' 猜错了 · 加抽':' 抽到')+'</small>'+(isWine()?'<section class=paper><i>'+suits[g]+' '+groups[g]+'</i>':peek(names.indexOf(loser),'shy')+'<section class=paper><span class="tag">'+ic(g)+groups[g]+'</span>')+'<h2>'+q.replace(/^\*/,'')+'</h2>'+(close?'<p>先问彼此。两个人都愿意才开始，随时可以停。</p>':'')+'</section><div>'+btn('换一张','reroll()')+btn('跳过','s.id=null;next()')+gold(close?'双方都愿意':'完成 · 下一轮',close?'agree()':'next()')+'</div>';f=undoBtn('记错了，撤销胜负')}
-if(p==='report'){h='<small>2026 · 12 · 31　·　共 '+r+' 轮</small><h2>'+title()+'</h2>'+board(true);f=btn('牌局记录','historyLog()')+gold('保存纪念海报','poster()')+btn('继续牌局',"s.phase='play';render()")+btn('重新开始',"ask('清空这场战绩并重新开始？','resetGame()')")}
+if(p==='report'){h='<small>2026 · 12 · 31　·　共 '+r+' 轮</small><h2>'+title()+'</h2>'+board(true);f=btn('牌局记录','historyLog()')+gold('保存纪念海报','poster()')+btn('继续牌局',"s.phase='play';render()")+btn('重新开局',"ask('清空这场战绩并重新开局？','resetGame()')")}
 document.body.dataset.p=p;if(p==='show')document.body.style.setProperty('--tag',hues[deck[s.id].g]);$('app').innerHTML=h;$('foot').innerHTML='<span id="warn">'+(persist?'':'无法自动保存，请勿刷新')+'</span>'+f}
 function reroll(){s.original!=null?bonus():deal()}
 function agree(){modal('随时可以改变主意。<p>'+gold('完成，下一轮',"$('pop').close();next()")+btn('换一张',"$('pop').close();reroll()")+'</p>')}
@@ -355,11 +358,15 @@ $('timer').textContent=d>0?'距新年 '+[Math.floor(t/3600),Math.floor(t/60)%60,
 if(d<=10000&&d> -300000&&!seen&&!(skipped&&d>0))celebrate(false)
 if(active&&shown>0&&Math.ceil((finish-Date.now())/1000)!==shown)showTime()}
 function fire(){let c=$('fx'),a=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,ps=[],last=0,start=performance.now()
-function frame(now){if(!active||start!==fire.start)return;let dt=Math.min(.04,(now-last)/1000);last=now;a.fillStyle=isWine()?'#110b20bb':'#454468bb';a.fillRect(0,0,w,h)
+function frame(now){if(!active||start!==fire.start)return;let dt=Math.min(.04,(now-last)/1000);last=now;if(w!==innerWidth||h!==innerHeight){w=c.width=innerWidth;h=c.height=innerHeight}a.fillStyle=isWine()?'#110b20bb':'#454468bb';a.fillRect(0,0,w,h)
 if(Date.now()>=finish&&now>=fire.burst){const first=!fire.burst;fire.burst=now+420;for(let k=first?6:1;k--;){let x=Math.random()*w,y=Math.random()*h*.65,color=(isWine()?['#ffd282','#ffc3d4','#b1dbff','#f69b70']:['#fbedb9','#f8c9d3','#c4e2f5','#cdebc6'])[pick(4)]
 for(let j=0;j<105;j++){let b=j*2.4,v=(.3+Math.random())*h*.23;ps.push({x,y,u:v*Math.cos(b),v:v*Math.sin(b),color,t:1+Math.random()})}}}
 for(let p of ps){a.lineWidth=2.3;a.strokeStyle=p.color;a.globalAlpha=Math.min(1,p.t);a.beginPath();a.moveTo(p.x,p.y);p.x+=p.u*dt;p.y+=p.v*dt;p.v+=h*.2*dt;p.t-=dt;a.lineTo(p.x,p.y);a.stroke()}ps=ps.filter(p=>p.t>0);a.globalAlpha=1;requestAnimationFrame(frame)}
 fire.start=start;fire.burst=0;requestAnimationFrame(frame)}
+// 打牌时网页常常很久没人碰：点过一次后就不让屏幕自动熄灭
+let wake=null
+async function stayAwake(){if(wake||document.hidden)return;wake=1;try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch{wake=null}}
+document.addEventListener('click',stayAwake);document.addEventListener('visibilitychange',stayAwake)
 // 手机没有 Shift：连点左上角 ALL IN 五下开题库管理，连点倒计时五下预演烟花
 const five=(id,fn)=>{let n=0,t=0;$(id).addEventListener('click',()=>{const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;if(!active&&!$('pop').open)fn()}})}
 five('brand',manage);five('timer',()=>celebrate(true))
