@@ -53,7 +53,7 @@ h1,h2,h3,p{margin:.28em 0}h1,h2,b{font-family:Georgia,"Songti SC","Noto Serif SC
 button{min-height:44px;padding:.5em .85em}.editor button{min-height:38px}header,footer{padding:1.4vh 5vw}footer{padding-bottom:2.6vh}p{text-wrap:pretty}form label{margin:.3em .1em;font-size:.94em}form input{width:4.6em;padding-inline:.3em}.opt{display:block}.sl{display:none}.editor{width:78vw}dialog{padding:1em}}
 input[readonly]{border-style:dashed;cursor:default}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<header><span id="brand">ALL IN</span><span id="timer"></span><button id="full" onclick="full()">全屏</button></header><main id="app"></main><footer id="foot"></footer><dialog id="pop"></dialog><div hidden id="sky"><canvas id="fx"></canvas><div id="wish"></div></div>
+<header><button id="back" onclick="back()" hidden>返回</button><span id="brand">ALL IN</span><span id="timer"></span><button id="full" onclick="full()">全屏</button></header><main id="app"></main><footer id="foot"></footer><dialog id="pop"></dialog><div hidden id="sky"><canvas id="fx"></canvas><div id="wish"></div></div>
 <script>
 const groups=['真心话', '大冒险', '心动卡', '猜心卡', '深夜电台', '跨年限定'],names=['木木','曼曼']
 const deck=[
@@ -213,6 +213,21 @@ function save(){s.revision=3;try{localStorage.setItem(key,JSON.stringify(s))}cat
 function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.()}
 function modal(html){$('pop').innerHTML=html+'<p>'+btn('关闭',"$('pop').close()")+'</p>';$('pop').showModal()}
 function ask(msg,fn){modal('<h3>'+msg+'</h3>'+gold('确认',"$('pop').close();"+fn))}
+// 返回：每页退一步，进度都留着；会改动胜负的先问一句。
+function back(){if(performance.now()<hold)return
+ hold=performance.now()+400
+ const p=s.phase
+ if(p==='setup'||p==='play')s.phase='home'
+ else if(p==='report')s.phase='play'
+ else if(p==='category')return ask('返回牌桌会撤销第 '+s.wins.length+' 轮的胜负','undo()')
+ else if(p==='choose')return category()
+ else if(p==='show'){
+  if(s.original!=null){s.id=s.original;s.original=s.outcome=s.guess=null}
+  else if(s.guess!=null)s.guess=null
+  else if(s.hand?.length)s.phase='choose'
+  else return deal()
+ }
+ render()}
 function setup(){s.phase='setup';render()}
 function begin(e){e.preventDefault();let [base,lo,hi]=Array.from(document.querySelectorAll('input'),x=>+x.value)
 if(!(base>=hi&&hi>lo))return modal('请保持初始筹码 ≥ 大盲 > 小盲')
@@ -275,7 +290,9 @@ function historyLog(){modal('<h2>牌局记录</h2>'+(s.wins.map((w,i)=>'<p>第 '
 function render(){
 save();let h='',f='',p=s.phase,r=s.wins?.length||0,loser=names[1-s.wins?.[r-1]]
 const skinBtn=btn('换皮肤','swap()')
-if(p==='home'){f=skinBtn;h=isWine()?'<small>HANGZHOU　✦　31 DEC 2026</small><div class="fan">'+['♦','♠','♥'].map((a,i)=>'<div class="card ace" style="--r:'+(i-1)*4+';--y:1">A<span>'+a+'</span></div>').join('')+'</div><h1>ALL IN</h1><h3>今晚不只玩牌</h3><p>木木　 ×　 曼曼</p>'+gold('入座　→','setup()'):duo('n')+logo+'<h3>今晚不只玩牌</h3><p>木木　×　曼曼</p><small>HANGZHOU　·　31 DEC 2026</small>'+gold('入座','setup()')}
+const going=!!s.wins,enter=t=>gold(going?'继续牌局':t,going?'resume()':'setup()')
+$('back').hidden=p==='home';$('brand').hidden=p!=='home'
+if(p==='home'){f=skinBtn+(going?btn('重新开局',"ask('清空这场战绩并重新开局？','resetGame();setup()')"):'');h=isWine()?'<small>HANGZHOU　✦　31 DEC 2026</small><div class="fan">'+['♦','♠','♥'].map((a,i)=>'<div class="card ace" style="--r:'+(i-1)*4+';--y:1">A<span>'+a+'</span></div>').join('')+'</div><h1>ALL IN</h1><h3>今晚不只玩牌</h3><p>木木　 ×　 曼曼</p>'+enter('入座　→'):duo('n')+logo+'<h3>今晚不只玩牌</h3><p>木木　×　曼曼</p><small>HANGZHOU　·　31 DEC 2026</small>'+enter('入座')}
 if(p==='setup')h=(isWine()?'<small>01　/　TABLE SETTINGS</small><h2>今晚怎么玩？</h2><form onsubmit="begin(event)">':peek(0)+'<form class="paper" onsubmit="begin(event)"><h2>今晚怎么玩？</h2>')+['每人初始筹码','小盲','大盲'].map(t=>'<label>'+t+'<input type=number required min=1 max=999999></label>').join('')+'<p>一方清零，另一方赢一轮。赢家选类型或盲抽，输家翻牌，双方补回初始筹码。</p><p>每手轮换发牌，首位随机。按胜轮数定赢家。</p><p>任何卡都可以换或跳过，亲密互动要两个人都愿意。</p><button class=gold>随机选首位发牌人 · 开局</button></form>'
 if(p==='play'){
 h='<p>第 '+(r+1)+' 轮　·　每人 '+s.base+'　·　盲注 '+s.lo+' / '+s.hi+'</p>'+board()+'<p style="margin-top:1em">'+(midway()?'接着桌上的筹码打 · 不用补码':r?'双方补回 '+s.base+' 枚 · 继续轮换发牌':'首手由 '+names[s.first]+' 发牌 · 此后每手轮换')+'</p>'
@@ -293,6 +310,7 @@ document.body.dataset.p=p;if(p==='show')document.body.style.setProperty('--tag',
 function reroll(){s.original!=null?bonus():deal()}
 function agree(){modal('随时可以改变主意。<p>'+gold('完成，下一轮',"$('pop').close();next()")+btn('换一张',"$('pop').close();reroll()")+'</p>')}
 function resetGame(){s={phase:'home'};render()}
+function resume(){s.phase='play';render()}
 function winePoster(){const c=document.createElement('canvas'),a=c.getContext('2d');c.width=1200;c.height=1500;a.fillStyle='#410d21';a.fillRect(0,0,1200,1500);a.strokeStyle=a.fillStyle='#ffe1a4';a.strokeRect(42,42,1116,1416);a.strokeRect(50,50,1100,1400);a.textAlign='center'
  const line=(t,y,z=42)=>{a.font=z+'px Georgia, "Songti SC", "Noto Serif SC", serif';a.fillText(t,600,y,1040)}
  line('♠　♥　♦　♣',190,60);line('ALL IN',420,180);line('今晚不只玩牌',520,54);line(title(),710,74)
